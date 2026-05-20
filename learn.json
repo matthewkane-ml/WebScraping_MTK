@@ -4,8 +4,8 @@
 		"us": "Web Scraping with Python",
 		"es": "Haciendo web Scraping con Python"
 	},
-	"preview": "https://github.com/4GeeksAcademy/web-scraping-project-tutorial/blob/main/assets/preview.png?raw=true",
-	"solution": "https://github.com/4GeeksAcademy/web-scraping-project-tutorial/blob/main/src/solution.ipynb",
+	"preview": "https://github.com/matthewkane-ml/WebScraping_MTK/blob/main/assets/preview.png?raw=true",
+	"solution": "https://github.com/matthewkane-ml/WebScraping_MTK/blob/main/src/solution.ipynb",
 	"technologies": ["web-scraping", "beautiful-soup", "python", "pandas", "sqlite3", "matplotlib", "machine learning", "data science", "back-end", "SQL"],
 	"difficulty": "beginner",
 	"syntax": "python",
