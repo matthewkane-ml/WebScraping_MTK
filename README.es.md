@@ -1,39 +1,67 @@
-<!-- hide -->
-# Web scraping con Python - Guía paso a paso
-<!-- endhide -->
+# Web Scraping — Top 100 Canciones Más Escuchadas en Spotify
 
-- Familiarizarse con un entorno web en el que se desea extraer cierta información.
-- Desarrollar un código para obtener su contenido y extraerlo de una tabla concreta.
-- Utilizar una base de datos para almacenar los datos y procesarlos.
+> Un pipeline de datos completo que extrae la tabla de Spotify de Wikipedia, limpia los datos, los persiste en SQLite y genera tres visualizaciones con Seaborn — sin necesidad de una API de pago.
 
-## 🌱 Cómo iniciar este proyecto
+---
 
-Sigue las siguientes instrucciones:
+## Problema
 
-1. Clona o haz fork de este repositorio: [matthewkane-ml/WebScraping_MTK](https://github.com/matthewkane-ml/WebScraping_MTK).
-2. Abre el repositorio creado recientemente en Codespace usando la [extensión del botón de Codespace](https://docs.github.com/es/codespaces/developing-in-a-codespace/creating-a-codespace-for-a-repository#creating-a-codespace-for-a-repository).
-3. Una vez que el VSCode del Codespace haya terminado de abrirse, comienza tu proyecto siguiendo las instrucciones a continuación.
+Los datos del mundo real a menudo no vienen en un CSV limpio. El web scraping es la habilidad que cierra la brecha entre los datos que existen en una página web y los datos que puedes analizar. Este proyecto construye un pipeline completo de principio a fin: solicitud HTTP → análisis HTML → limpieza en DataFrame → persistencia SQL → visualización.
 
-## 📝 Instrucciones
+## Fuente de Datos
 
-1. **Lee el archivo `./INSTRUCTIONS.es.md`** para conocer los pasos detallados del proyecto.  
-2. **Desarrolla tu solución en `./src/explore.ipynb`**. Cuando estes en el archivo `./src/explore.ipynb`, asegúrate de **seleccionar el kernel adecuado**. Al abrir el notebook, aparecerá un mensaje en la parte superior indicando **"Select Kernel"**. Haz clic en **"Select Kernel"** (como se muestra en la imagen).       
+- **URL:** [Wikipedia — Lista de canciones más escuchadas en Spotify](https://en.wikipedia.org/wiki/List_of_most-streamed_songs_on_Spotify)
+- **Extraído:** Top 100 canciones con posición, título, artista, reproducciones (miles de millones) y fecha de lanzamiento
+- **Método:** `pandas.read_html()` sobre la página de Wikipedia en vivo (27 tablas encontradas; `tables[0]` contiene el ranking)
 
-    ![image-kernel](https://github.com/matthewkane-ml/WebScraping_MTK/blob/main/assets/image-kernel.png?raw=true)
+## Pipeline
 
-    Se mostrará una lista con las opciones disponibles. Selecciona **"Python Environments"** y elige la versión de Python que deseas utilizar. Asegúrate de seleccionar la versión especificada en el archivo `devcontainer.json`, ya que esta es la recomendada para el proyecto.
+| Paso | Herramienta | Descripción |
+|---|---|---|
+| 1 | `requests` | GET a la página de Wikipedia (estado 200 ✓) |
+| 2 | `pandas.read_html()` | Analizar las 27 tablas HTML; seleccionar la tabla de ranking |
+| 3 | `pandas` | Limpiar: eliminar etiquetas de cita `[n]`, filtrar filas no numéricas, convertir reproducciones a `float`, parsear fechas |
+| 4 | `sqlite3` | Persistir 100 filas en `spotify_top_songs.db` → tabla `most_streamed` |
+| 5 | `seaborn` | Tres gráficos (ver abajo) |
 
+## Visualizaciones
 
-    ![image-devcontainer](https://github.com/matthewkane-ml/WebScraping_MTK/blob/main/assets/devcontainer-image.png?raw=true)
-    
-3. **Transfiere el código limpio a `./src/app.py`** una vez que hayas terminado las pruebas.  
-4. **Elimina `./src/explore.ipynb`** después de asegurarte de que ya no lo necesitas. Esto mantendrá el proyecto limpio y organizado.  
+1. **Top 10 canciones más escuchadas** (gráfico de barras horizontal) — "Blinding Lights" de The Weeknd lidera con 4.765B reproducciones, seguida de "Shape of You" (Ed Sheeran, 4.282B) y "Someone You Loved" (Lewis Capaldi, 3.845B)
+2. **Canciones por año de lanzamiento** (gráfico de conteo) — muestra qué años aportaron más canciones al top 100 histórico; el gráfico revela una concentración en la era 2016–2022
+3. **Artistas con más entradas** (gráfico de barras) — identifica qué artistas aparecen varias veces en el top 100
 
-¡Sigue estos pasos y avanza con el proyecto de manera estructurada! 🚀
+## Hallazgos Clave
 
-> Nota: También incorporamos muestras de solución en `./src/solution.ipynb` que te sugerimos honestamente que solo uses si estás atascado por más de 30 minutos o si ya has terminado y quieres compararlo con tu enfoque.
+- La canción más escuchada de todos los tiempos en Spotify es **"Blinding Lights"** de The Weeknd con **4.765 miles de millones de reproducciones**
+- El top 100 abarca fechas de lanzamiento desde 1998 ("Iris" de Goo Goo Dolls) hasta 2022, pero la gran mayoría fueron lanzadas después de 2015
+- Los totales de reproducciones caen bruscamente tras las primeras ~20 canciones — la distribución tiene una fuerte asimetría positiva
 
-## 🚛 Cómo entregar este proyecto
+## Stack Tecnológico
 
-Una vez que hayas terminado de resolver los ejercicios, asegúrate de confirmar tus cambios y haz `push` a tu repositorio.
+`Python` · `requests` · `BeautifulSoup` · `pandas` · `SQLite` · `Seaborn` · `Matplotlib`
 
+## Ejecutar Localmente
+
+```bash
+git clone https://github.com/matthewkane-ml/WebScraping_MTK.git
+cd WebScraping_MTK
+pip install -r requirements.txt
+
+# Solución completa
+jupyter notebook src/solution.ipynb
+
+# O ejecutar el script independiente
+python src/app.py
+```
+
+El notebook de trabajo es `src/explore.ipynb`. `src/solution.ipynb` contiene la implementación completa.
+
+## Próximos Pasos
+
+- Programar el scraper para que se ejecute semanalmente y rastrear cómo cambian los conteos de reproducciones a lo largo del tiempo — convirtiendo una instantánea única en una serie temporal
+- Extender a la página de Wikipedia "Artistas más escuchados" y combinar datos a nivel de artista con datos a nivel de canción para un análisis más rico
+- Añadir manejo de errores ante cambios en la estructura de la página de Wikipedia (el índice de la tabla o los nombres de las columnas podrían cambiar entre ediciones)
+
+---
+
+**Autor:** Matthew Kane — [LinkedIn](https://www.linkedin.com/in/thomas-k-392094410/) · [Portafolio GitHub](https://github.com/matthewkane-ml)
